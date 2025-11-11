@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Enkripsi & Dekripsi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .app-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .method-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .method-btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #f8f9fa;
+            color: #333;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .method-btn:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+
+        .method-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #0056b3;
+        }
+
+        .input-section {
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        textarea, input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+            transform: translateY(-2px);
+        }
+
+        .result-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+
+        .result-section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        #result {
+            word-wrap: break-word;
+            font-family: monospace;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        .method-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #e7f3ff;
+            border-radius: 8px;
+            border-left: 4px solid #17a2b8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .method-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Website Enkripsi & Dekripsi</h1>
+            <p>Enkripsi dan dekripsi teks dengan berbagai metode kriptografi</p>
+        </div>
+
+        <div class="app-container">
+            <div class="method-selector">
+                <button class="method-btn active" data-method="md5">MD5 Hash</button>
+                <button class="method-btn" data-method="base64">Base64</button>
+                <button class="method-btn" data-method="sha256">SHA256 Hash</button>
+                <button class="method-btn" data-method="caesar">Caesar Cipher</button>
+                <button class="method-btn" data-method="aes">AES</button>
+                <button class="method-btn" data-method="xor">XOR Cipher</button>
+            </div>
+
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="inputText">Masukkan Teks:</label>
+                    <textarea id="inputText" placeholder="Ketik teks yang ingin dienkripsi/didekripsi di sini..."></textarea>
+                </div>
+
+                <div class="input-group" id="keyGroup">
+                    <label for="key">Kunci (Key):</label>
+                    <input type="text" id="key" placeholder="Masukkan kunci untuk enkripsi/dekripsi">
+                </div>
+
+                <div class="input-group" id="shiftGroup" style="display: none;">
+                    <label for="shift">Jumlah Shift:</label>
+                    <input type="number" id="shift" value="3" min="1" max="25">
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-primary" id="encryptBtn">Enkripsi</button>
+                <button class="btn btn-secondary" id="decryptBtn">Dekripsi</button>
+                <button class="btn btn-secondary" id="clearBtn">Bersihkan</button>
+            </div>
+
+            <div class="result-section">
+                <h3>Hasil:</h3>
+                <div id="result">Hasil akan muncul di sini...</div>
+            </div>
+
+            <div class="method-info" id="methodInfo">
+                <h3>📝 Informasi Metode MD5</h3>
+                <p>MD5 adalah fungsi hash kriptografi yang menghasilkan nilai hash 128-bit (16 byte). MD5 banyak digunakan untuk verifikasi data, namun tidak aman untuk keperluan kriptografi karena rentan terhadap serangan tabrakan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CryptoJS Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    
+    <script>
+        // Elemen DOM
+        const methodBtns = document.querySelectorAll('.method-btn');
+        const inputText = document.getElementById('inputText');
+        const keyInput = document.getElementById('key');
+        const shiftInput = document.getElementById('shift');
+        const keyGroup = document.getElementById('keyGroup');
+        const shiftGroup = document.getElementById('shiftGroup');
+        const encryptBtn = document.getElementById('encryptBtn');
+        const decryptBtn = document.getElementById('decryptBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const resultDiv = document.getElementById('result');
+        const methodInfo = document.getElementById('methodInfo');
+
+        // Informasi metode
+        const methodInfoTexts = {
+            md5: "MD5 adalah fungsi hash kriptografi yang menghasilkan nilai hash 128-bit (16 byte). MD5 banyak digunakan untuk verifikasi data, namun tidak aman untuk keperluan kriptografi karena rentan terhadap serangan tabrakan.",
+            base64: "Base64 adalah skema encoding biner-teks yang merepresentasikan data biner dalam format ASCII. Digunakan untuk mengirim data biner melalui media yang hanya mendukung teks.",
+            sha256: "SHA-256 adalah fungsi hash kriptografi dari keluarga SHA-2 yang menghasilkan nilai hash 256-bit. Lebih aman daripada MD5 dan banyak digunakan dalam blockchain dan sertifikat digital.",
+            caesar: "Caesar Cipher adalah salah satu teknik enkripsi tertua. Setiap huruf dalam plaintext digantikan dengan huruf yang berada beberapa posisi dalam alfabet.",
+            aes: "AES (Advanced Encryption Standard) adalah algoritma enkripsi simetris yang aman dan cepat. Digunakan secara luas untuk enkripsi data sensitif.",
+            xor: "XOR Cipher adalah algoritma enkripsi sederhana yang menggunakan operasi XOR bitwise antara plaintext dan kunci."
+        };
+
+        // Variabel state
+        let currentMethod = 'md5';
+
+        // Event Listeners
+        methodBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                methodBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMethod = btn.dataset.method;
+                updateUI();
+            });
+        });
+
+        encryptBtn.addEventListener('click', encrypt);
+        decryptBtn.addEventListener('click', decrypt);
+        clearBtn.addEventListener('click', clearAll);
+
+        function updateUI() {
+            // Update informasi metode
+            methodInfo.innerHTML = `<h3>📝 Informasi Metode ${currentMethod.toUpperCase()}</h3><p>${methodInfoTexts[currentMethod]}</p>`;
+            
+            // Tampilkan/sembunyikan input kunci dan shift
+            if (currentMethod === 'caesar') {
+                keyGroup.style.display = 'none';
+                shiftGroup.style.display = 'block';
+            } else if (currentMethod === 'md5' || currentMethod === 'sha256') {
+                keyGroup.style.display = 'none';
+                shiftGroup.style.display = 'none';
+                decryptBtn.disabled = true;
+                decryptBtn.style.opacity = '0.5';
+            } else {
+                keyGroup.style.display = 'block';
+                shiftGroup.style.display = 'none';
+                decryptBtn.disabled = false;
+                decryptBtn.style.opacity = '1';
+            }
+        }
+
+        function encrypt() {
+            const text = inputText.value.trim();
+            if (!text) {
+                showResult('Masukkan teks terlebih dahulu!', 'error');
+                return;
+            }
+
+            try {
+                let result;
+                switch (currentMethod) {
+                    case 'md5':
+                        result = CryptoJS.MD5(text).toString();
+                        break;
+                    case 'base64':
+                        result = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(text));
+                        break;
+                    case 'sha256':
+                        result = CryptoJS.SHA256(text).toString();
+                        break;
+                    case 'caesar':
+                        result = caesarCipher(text, parseInt(shiftInput.value));
+                        break;
+                    case 'aes':
+                        const key = keyInput.value.trim() || 'default-key';
+                        result = CryptoJS.AES.encrypt(text, key).toString();
+                        break;
+                    case 'xor':
+                        result = xorCipher(text, keyInput.value.trim() || 'key');
+                        break;
+                    default:
+                        result = 'Metode tidak dikenali';
+                }
+                showResult(result, 'success');
+            } catch (error) {
+                showResult('Error: ' + error.message, 'error');
+            }
+        }
+
+        function decrypt() {
+            const text = inputText.value.trim();
+            if (!text) {
+                showResult('Masukkan teks terlebih dahulu!', 'error');
+                return;
+            }
+
+            try {
+                let result;
+                switch (currentMethod) {
+                    case 'base64':
+                        result = CryptoJS.enc.Base64.parse(text).toString(CryptoJS.enc.Utf8);
+                        break;
+                    case 'caesar':
+                        result = caesarCipher(text, -parseInt(shiftInput.value));
+                        break;
+                    case 'aes':
+                        const key = keyInput.value.trim() || 'default-key';
+                        result = CryptoJS.AES.decrypt(text, key).toString(CryptoJS.enc.Utf8);
+                        break;
+                    case 'xor':
+                        result = xorCipher(text, keyInput.value.trim() || 'key');
+                        break;
+                    default:
+                        result = 'Dekripsi tidak tersedia untuk metode ini';
+                }
+                showResult(result || 'Gagal dekripsi - kunci mungkin salah', 'success');
+            } catch (error) {
+                showResult('Error: ' + error.message, 'error');
+            }
+        }
+
+        function caesarCipher(text, shift) {
+            return text.split('').map(char => {
+                if (char.match(/[a-z]/i)) {
+                    const code = char.charCodeAt(0);
+                    const isUpperCase = char === char.toUpperCase();
+                    const firstLetterCode = isUpperCase ? 65 : 97;
+                    return String.fromCharCode(((code - firstLetterCode + shift + 26) % 26) + firstLetterCode);
+                }
+                return char;
+            }).join('');
+        }
+
+        function xorCipher(text, key) {
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                result += String.fromCharCode(text.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+            }
+            return result;
+        }
+
+        function showResult(text, type) {
+            resultDiv.textContent = text;
+            resultDiv.style.color = type === 'error' ? '#dc3545' : '#28a745';
+            resultDiv.style.fontWeight = 'bold';
+        }
+
+        function clearAll() {
+            inputText.value = '';
+            keyInput.value = '';
+            shiftInput.value = '3';
+            resultDiv.textContent = 'Hasil akan muncul di sini...';
+            resultDiv.style.color = '#333';
+            resultDiv.style.fontWeight = 'normal';
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
